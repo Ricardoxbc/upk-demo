@@ -12,9 +12,9 @@ export default function PaginaPrincipal() {
   );
 }
 
-/** Solo con sesión iniciada; si no, vuelve al inicio. */
+/** Solo con sesión iniciada; si no, vuelve al inicio de sesión de la demo. */
 async function Protegida() {
   await connection(); // siempre en tiempo de petición (cookies y BD)
-  if (!(await sesionActual())) redirect("/");
+  if (!(await sesionActual())) redirect("/demo");
   return <Principal />;
 }

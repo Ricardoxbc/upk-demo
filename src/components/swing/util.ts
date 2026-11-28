@@ -27,7 +27,7 @@ export async function api<T = Record<string, unknown>>(url: string, opciones: Re
   if (!res.ok) {
     const msg = (datos as { error?: string } | null)?.error ?? "Error de conexion con el servidor";
     if (res.status === 401 && typeof window !== "undefined") {
-      window.location.href = "/";
+      window.location.href = "/demo";
     }
     throw new ErrorApi(msg, res.status);
   }

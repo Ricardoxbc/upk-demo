@@ -79,7 +79,7 @@ function VentanaPrincipal() {
     if (preguntar && !(await confirmar("¿Desea salir del sistema?", "Salir"))) return;
     await api("/api/sesion", { method: "DELETE" }).catch(() => undefined);
     // Navegación completa: descarta el estado de cliente conservado (login en "cargando", módulos del usuario anterior)
-    window.location.replace("/");
+    window.location.replace("/demo");
   }
 
   const menus: { icono: string; titulo: string; items: ItemMenu[] }[] = [

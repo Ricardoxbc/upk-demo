@@ -1,15 +1,30 @@
 # UPK Demo
 
-Demo web (Next.js 16 + TypeScript + Tailwind 4) que replica la interfaz de **UPK_Maven** (Swing + FlatLaf).
-Módulos activos: Facturación, Ventas, Inventario (Lista, Categorias, Agregar/Modificar) y Configuración (Generales).
+Sitio web de UPK (Next.js 16 + TypeScript + Tailwind 4), desplegado en Vercel:
+
+| Ruta | Contenido |
+|---|---|
+| `/` | Página de presentación con escenas animadas de Facturación, Ventas, Inventario y Cuentas por cobrar |
+| `/manual` | Manual de usuario de la app completa, con buscador por secciones |
+| `/demo` | Inicio de sesión de la demo (`/demo?espacio=<codigo>` para espacios dedicados; `/?espacio=` redirige aquí) |
+| `/app` | La demo: réplica de la interfaz Swing/FlatLaf de **UPK_Maven** |
+
+Módulos activos de la demo: Facturación, Ventas, Inventario (Lista, Categorias, Agregar/Modificar) y Configuración (Generales).
 El alcance acordado está en [docs/ALCANCE.md](docs/ALCANCE.md).
+
+## Presentación y manual
+
+- Código en `src/components/sitio/`; estilos en `src/app/sitio.css` (todo bajo `.sitio` para no afectar a la demo).
+- Las escenas son maquetas HTML animadas por `motorEscenas.js` (cursor, clics, escritura, contadores); corren solo mientras
+  son visibles y respetan `prefers-reduced-motion`.
+- El buscador del manual indexa temas, secciones (`h3` con `id`) y preguntas frecuentes; los sinónimos van en `data-claves`.
 
 ## Datos y espacios
 
 - Base de datos: **Neon** (Postgres, plan gratuito). Una sola BD con **un esquema por espacio** (`esp_<codigo>`).
 - La tabla `public.espacio` guarda cada espacio y sus límites (productos, ventas, clientes, categorías).
 - El espacio compartido es `ESPACIO_PREDETERMINADO` (por defecto `demo`). Los dedicados se abren con
-  `https://tu-demo.vercel.app/?espacio=<codigo>`.
+  `https://tu-demo.vercel.app/demo?espacio=<codigo>`.
 - El espacio va dentro de la cookie de sesión firmada: con sesión abierta no se puede cambiar de espacio
   hasta cerrar sesión.
 
