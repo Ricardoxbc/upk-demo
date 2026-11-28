@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import BuscadorManual from "./BuscadorManual";
 import IndiceManual, { type ItemIndice } from "./IndiceManual";
@@ -22,16 +21,21 @@ function Callout({ kind, title, children }: { kind?: "warn" | "ok"; title: strin
   );
 }
 
-/** Tema del manual. `claves`: sinónimos que el buscador también reconoce. */
-function Topic({ id, icon, title, intro, claves, children }: {
-  id: string; icon: NombreIcono; title: string; intro: string; claves?: string; children: ReactNode;
+/**
+ * Tema del manual, desplegable (cerrado por defecto salvo `abierto`).
+ * `claves`: sinónimos que el buscador también reconoce.
+ */
+function Topic({ id, icon, title, intro, claves, abierto, children }: {
+  id: string; icon: NombreIcono; title: string; intro: string; claves?: string; abierto?: boolean; children: ReactNode;
 }) {
   return (
-    <section className="topic" id={id} data-claves={claves}>
-      <h2><img src={iconUrl(icon)} alt="" />{title}</h2>
-      <p className="intro">{intro}</p>
-      {children}
-    </section>
+    <details className="topic" id={id} data-claves={claves} open={abierto}>
+      <summary className="topic-cabeza">
+        <h2><img src={iconUrl(icon)} alt="" />{title}</h2>
+        <p className="intro">{intro}</p>
+      </summary>
+      <div className="topic-cuerpo">{children}</div>
+    </details>
   );
 }
 
@@ -65,7 +69,6 @@ const TOPICS: [string, NombreIcono, string, string][] = [
 ];
 
 const INDICE: ItemIndice[] = TOPICS.map(([id, icono, titulo, grupo]) => ({ id, icono: iconUrl(icono), titulo, grupo }));
-const DESTACADOS = ["facturacion", "ventas", "inventario", "ingresos", "cxc", "preguntas"];
 
 /** Manual de usuario de UPK (la aplicación completa, no la demo). */
 export default function Manual() {
@@ -75,19 +78,12 @@ export default function Manual() {
         <IndiceManual items={INDICE} />
         <main className="mcontent">
           <header className="mhead">
-            <Link className="mvolver" href="/"><i>UPK</i> Sistema administrativo</Link>
             <h1>Manual de usuario</h1>
             <p>Lo esencial para trabajar con UPK todos los días. Escribe lo que necesitas hacer o elige un tema.</p>
             <BuscadorManual />
-            <div className="cards">
-              {TOPICS.filter(([id]) => DESTACADOS.includes(id)).map(([id, icon, title]) => (
-                <a key={id} href={`#${id}`}><img src={iconUrl(icon)} alt="" />{title}</a>
-              ))}
-            </div>
-            <p className="mdemo">¿Quieres practicar sin miedo a equivocarte? Usa la <a href="/demo">demo con datos de ejemplo</a>.</p>
           </header>
 
-          <Topic id="inicio" icon="exitIcon" title="Primeros pasos" intro="Cómo entrar al sistema y orientarte en la ventana principal."
+          <Topic id="inicio" abierto icon="exitIcon" title="Primeros pasos" intro="Cómo entrar al sistema y orientarte en la ventana principal."
             claves="entrar ingresar login sesion acceso abrir inicio menu ventana principal">
             <H3 id="inicio-sesion" claves="entrar ingresar login cedula clave contraseña">Iniciar sesión</H3>
             <ol className="steps">
@@ -95,9 +91,6 @@ export default function Manual() {
               <li>Escribe tu <b>Cédula</b> y tu <b>Contraseña</b> y pulsa <K>Enter</K> o la flecha azul.</li>
               <li>Si aparece un triángulo amarillo junto a la contraseña, tienes las mayúsculas activadas.</li>
             </ol>
-            <Callout kind="warn" title="«Antes de ingresar el administrador debe actualizar el dólar»">
-              Los usuarios normales no pueden entrar hasta que un administrador registre la tasa del día. Ver <a href="#dolar">Dólar del día</a>.
-            </Callout>
             <H3 id="inicio-ventana" claves="menu iconos barra escritorio ventanas modulos">La ventana principal</H3>
             <p>Arriba está la barra de iconos; cada uno abre un menú. Las ventanas de trabajo se abren dentro del escritorio y puedes tener varias a la vez (por ejemplo Facturación y Ventas).</p>
             <div className="grid2">

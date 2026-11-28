@@ -19,7 +19,7 @@ interface Resultado {
   fragmento: string;
 }
 
-const SUGERENCIAS = ["Anular una venta", "Actualizar el dólar", "Vender a crédito", "Registrar un IMEI", "Cobrar con punto", "Olvidé mi contraseña"];
+const SUGERENCIAS = ["Anular una venta", "Actualizar el dólar", "Vender a crédito", "Registrar un IMEI", "Olvidé mi contraseña"];
 const VACIAS = new Set(["de", "la", "el", "los", "las", "un", "una", "y", "o", "en", "a", "al", "del", "como", "que", "con", "por", "para", "mi", "se", "lo", "es"]);
 
 const normalizar = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
@@ -137,6 +137,9 @@ function Resaltar({ texto, consulta }: { texto: string; consulta: string }) {
 export function irASeccion(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  // Abre el tema plegado que contiene la sección (y la pregunta, si es una FAQ)
+  const tema = el.closest<HTMLDetailsElement>("details.topic");
+  if (tema) tema.open = true;
   if (el instanceof HTMLDetailsElement) el.open = true;
   history.replaceState(null, "", `#${id}`);
   el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -156,6 +159,9 @@ export default function BuscadorManual() {
 
   useEffect(() => {
     setIndice(construirIndice());
+    // Enlace directo a una sección (/manual#cxc-abono): abrir su tema plegado
+    const destino = decodeURIComponent(location.hash.slice(1));
+    if (destino) requestAnimationFrame(() => irASeccion(destino));
     const tecla = (e: KeyboardEvent) => {
       const escribiendo = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
       if (e.key === "/" && !escribiendo) {
