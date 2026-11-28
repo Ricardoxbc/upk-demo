@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProveedorMensajes, useMensajes } from "./swing/Mensajes";
-import Ventana from "./swing/Ventana";
 import { api, icono } from "./swing/util";
 
 interface Props {
@@ -34,7 +33,6 @@ function PantallaInicio({ codigo, nombreEspacio, disponible, errorConexion, ayud
   const [cargando, setCargando] = useState(false);
   const [olvido, setOlvido] = useState(false);
   const [mayus, setMayus] = useState(false);
-  const [config, setConfig] = useState(false);
   const refClave = useRef<HTMLInputElement>(null);
 
   async function ingresar() {
@@ -62,19 +60,10 @@ function PantallaInicio({ codigo, nombreEspacio, disponible, errorConexion, ayud
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <div
-        className="relative h-[420px] w-[750px] flex-none overflow-hidden bg-white bg-cover shadow-[0_10px_40px_rgba(0,0,0,.35)]"
-        style={{ backgroundImage: `url(${icono("fondoLogin.jpg")})` }}
+        className="relative h-[420px] w-[750px] flex-none overflow-hidden rounded-[14px] bg-white bg-center shadow-[0_10px_40px_rgba(0,0,0,.35)]"
+        // Se amplía el fondo para recortar el sombreado oscuro que trae la imagen en los bordes
+        style={{ backgroundImage: `url(${icono("fondoLogin.jpg")})`, backgroundSize: "110% auto" }}
       >
-        {/* Configuración de conexión */}
-        <button
-          type="button"
-          title="Configuración de conexión"
-          className="absolute top-0 right-0 grid h-[50px] w-[55px] place-items-center bg-[#dcdcdc]/80 hover:bg-[#cbcbcb]"
-          onClick={() => setConfig(true)}
-        >
-          <img src={icono("_24/config.png")} alt="" />
-        </button>
-
         <h1 className="absolute top-[20px] left-0 w-full text-center text-[40px] leading-[52px] font-bold tracking-[0.5px] text-[#2a8ae0]">
           ADMINISTRATIVO
         </h1>
@@ -163,45 +152,6 @@ function PantallaInicio({ codigo, nombreEspacio, disponible, errorConexion, ayud
           </div>
         )}
       </div>
-
-      {config && <DialogoConexion codigo={codigo} onCerrar={() => setConfig(false)} />}
     </main>
-  );
-}
-
-/** Diálogo "Configuracion de conexión" (solo informativo en la demo). */
-function DialogoConexion({ codigo, onCerrar }: { codigo: string; onCerrar: () => void }) {
-  const filas: [string, string][] = [
-    ["Dirección ip. Por defecto: 127.0.0.1 o localhost", "neon.tech"],
-    ["Puerto. Por defecto: 3306", "5432"],
-    ["Nombre de la BD. Por defecto: sistema", `esp_${codigo}`],
-    ["Usuario de la BD. Por defecto: root", "demo"],
-    ["Contraseña. Por defecto: 'vacia'", "••••"],
-  ];
-  return (
-    <Ventana ancho={428} onCerrar={onCerrar} iconoJava={false}>
-      <div className="px-3 pt-2 pb-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[24px] font-light">Configuracion de conexión</span>
-          <button className="sw-boton" disabled>Restaurar</button>
-        </div>
-        <div className="mt-4 flex flex-col gap-[9px]">
-          {filas.map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between gap-2">
-              <span>{k}</span>
-              <input className="sw-campo centro w-[140px]" value={v} disabled readOnly />
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-[11px] text-[#666]">En la demo la conexión la gestiona el servidor y no se puede editar.</p>
-        <div className="mt-3 flex items-center justify-between">
-          <button className="sw-boton" onClick={onCerrar}>Cancelar</button>
-          <div className="flex gap-3">
-            <button className="sw-boton w-[70px]" disabled>Editar</button>
-            <button className="sw-boton w-[70px]" disabled>Guardar</button>
-          </div>
-        </div>
-      </div>
-    </Ventana>
   );
 }
