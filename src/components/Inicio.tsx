@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ProveedorMensajes, useMensajes } from "./swing/Mensajes";
 import { api, icono } from "./swing/util";
 
@@ -23,7 +22,6 @@ export default function Inicio(props: Props) {
 
 /** Réplica de sesion/Inicio.java (ventana sin decoración de 750x420). */
 function PantallaInicio({ codigo, nombreEspacio, disponible, errorConexion, ayuda }: Props) {
-  const router = useRouter();
   const { mensaje } = useMensajes();
   const [cedula, setCedula] = useState("");
   const [clave, setClave] = useState("");
@@ -43,7 +41,8 @@ function PantallaInicio({ codigo, nombreEspacio, disponible, errorConexion, ayud
     setInfo("Ingresando. Espere unos momentos...");
     try {
       await api("/api/sesion", { method: "POST", json: { cedula, clave, espacio: codigo } });
-      router.replace("/app");
+      // Navegación completa: la sesión cambia, así que no se reutiliza estado de cliente previo
+      window.location.replace("/app");
     } catch (e) {
       setInfo(e instanceof Error ? e.message : "Error de conexion con el servidor");
       setOlvido(true);

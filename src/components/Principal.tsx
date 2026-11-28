@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Ctx, NO_DISPONIBLE, type DatosApp } from "./ContextoApp";
 import Articulos from "./modulos/Articulos";
 import Configuracion from "./modulos/Configuracion";
@@ -33,7 +32,6 @@ export default function Principal() {
 const TITULOS: Record<Modulo, string> = { facturacion: "Facturacion", ventas: "Ventas", articulos: "Articulos" };
 
 function VentanaPrincipal() {
-  const router = useRouter();
   const { mensaje, confirmar } = useMensajes();
   const [datos, setDatos] = useState<DatosApp | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -80,8 +78,8 @@ function VentanaPrincipal() {
   async function salir(preguntar: boolean) {
     if (preguntar && !(await confirmar("¿Desea salir del sistema?", "Salir"))) return;
     await api("/api/sesion", { method: "DELETE" }).catch(() => undefined);
-    router.replace("/");
-    router.refresh();
+    // Navegación completa: descarta el estado de cliente conservado (login en "cargando", módulos del usuario anterior)
+    window.location.replace("/");
   }
 
   const menus: { icono: string; titulo: string; items: ItemMenu[] }[] = [
