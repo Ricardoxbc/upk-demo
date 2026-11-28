@@ -15,8 +15,14 @@ El alcance acordado está en [docs/ALCANCE.md](docs/ALCANCE.md).
 ## Presentación y manual
 
 - Código en `src/components/sitio/`; estilos en `src/app/sitio.css` (todo bajo `.sitio` para no afectar a la demo).
-- Las escenas son maquetas HTML animadas por `motorEscenas.js` (cursor, clics, escritura, contadores); corren solo mientras
-  son visibles y respetan `prefers-reduced-motion`.
+- Las escenas son **la demo real** ejecutándose en el navegador (`escenario/Escenario.tsx`) con una API simulada en memoria
+  (`simulacion/apiSimulada.ts`, mismas rutas que `/api`, sin servidor ni BD). Un guion por escena (`escenario/guiones.ts`)
+  maneja la pantalla con un cursor que dispara eventos reales (`escenario/director.ts`) mientras una cámara 3D hace zoom e
+  inclina la vista. Tienen pausa, capítulos y «Pruébalo tú» (modo libre); corren solo mientras son visibles y, con
+  `prefers-reduced-motion`, esperan a que se pulse «Ver recorrido».
+- Los módulos de la demo piden datos con `useApi()` (`swing/ApiContexto.tsx`) y abren sus diálogos en el contenedor de
+  `swing/ContenedorVentanas.tsx`: por eso funcionan igual en `/app` y dentro de un escenario.
+- *Cuentas por cobrar* (`modulos/CuentasPorCobrar.tsx`) es una recreación con datos locales, solo para la presentación.
 - El buscador del manual indexa temas, secciones (`h3` con `id`) y preguntas frecuentes; los sinónimos van en `data-claves`.
 
 ## Datos y espacios

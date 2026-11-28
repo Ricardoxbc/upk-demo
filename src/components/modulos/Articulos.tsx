@@ -7,7 +7,8 @@ import type { Categoria, Producto, Proveedor } from "@/lib/tipos";
 import { NO_DISPONIBLE, useApp } from "../ContextoApp";
 import { useMensajes } from "../swing/Mensajes";
 import Tabla from "../swing/Tabla";
-import { api, cx, icono } from "../swing/util";
+import { cx, icono } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 import FormularioArticulo from "./FormularioArticulo";
 
 type Pestana = "lista" | "categorias" | "modificar";
@@ -30,6 +31,7 @@ const TITULOS: Record<Pestana, string> = {
 
 /** producto/ArticuloI — inventario (Lista, Categorias y Agregar/Modificar activas). */
 export default function Articulos() {
+  const api = useApi();
   const app = useApp();
   const { mensaje, confirmar } = useMensajes();
   const tasa = app.config.dolar;
@@ -156,7 +158,7 @@ export default function Articulos() {
                 <label className="sw-radio" title="Lista Peso"><input type="radio" checked={tipo === "decimal"} onChange={() => { setTipo("decimal"); setSel(-1); }} />Decimal</label>
                 <label className="sw-radio" title="Lista Unidad"><input type="radio" checked={tipo === "entero"} onChange={() => { setTipo("entero"); setSel(-1); }} />Entero</label>
                 <span className="ml-auto">Busqueda</span>
-                <input className="sw-campo w-[392px] max-w-[40%]" value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setSel(-1); }} />
+                <input data-k="art-busqueda" className="sw-campo w-[392px] max-w-[40%]" value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setSel(-1); }} />
                 <select className="sw-combo w-[108px]" value={catFiltro} onChange={(e) => { setCatFiltro(Number(e.target.value)); setSel(-1); }}>
                   <option value={0}></option>
                   {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
@@ -238,6 +240,7 @@ export default function Articulos() {
 }
 
 function PestanaCategorias({ categorias, recargar }: { categorias: Categoria[]; recargar: () => Promise<void> }) {
+  const api = useApi();
   const { mensaje, confirmar } = useMensajes();
   const [nombre, setNombre] = useState("");
   const [sel, setSel] = useState(-1);

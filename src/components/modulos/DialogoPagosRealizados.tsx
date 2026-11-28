@@ -8,12 +8,13 @@ import { NO_DISPONIBLE, useApp } from "../ContextoApp";
 import { useMensajes } from "../swing/Mensajes";
 import Tabla from "../swing/Tabla";
 import Ventana from "../swing/Ventana";
-import { api } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 
 /** FacturaI.dialogoPagos — "Pagos realizados". */
 export default function DialogoPagosRealizados({ desde, hasta, ventaInicial, onCerrar }: {
   desde: string; hasta: string; ventaInicial?: number; onCerrar: () => void;
 }) {
+  const api = useApi();
   const { puntos } = useApp();
   const { mensaje } = useMensajes();
   const [txtVenta, setTxtVenta] = useState(ventaInicial ? String(ventaInicial) : "");

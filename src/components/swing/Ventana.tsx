@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useContenedorVentanas } from "./ContenedorVentanas";
 import { cx, icono } from "./util";
 
 interface Props {
@@ -30,15 +31,18 @@ export default function Ventana({ titulo = "", ancho, alto, onCerrar, children, 
   const [z] = useState(() => ++capaZ);
   const arrastre = useRef<{ dx: number; dy: number } | null>(null);
   const caja = useRef<HTMLDivElement>(null);
+  const contenedor = useContenedorVentanas();
 
   useEffect(() => {
     const el = caja.current;
     const h = el?.offsetHeight ?? alto ?? 300;
-    setPos({ x: Math.max(0, (window.innerWidth - ancho) / 2), y: Math.max(0, (window.innerHeight - h) / 2) });
+    const anchoZona = contenedor?.clientWidth ?? window.innerWidth;
+    const altoZona = contenedor?.clientHeight ?? window.innerHeight;
+    setPos({ x: Math.max(0, (anchoZona - ancho) / 2), y: Math.max(0, (altoZona - h) / 2) });
     // Foco al primer campo, como al abrir un JDialog
     const primero = el?.querySelector<HTMLElement>("[data-foco], input:not([disabled]):not([type=checkbox]):not([type=radio]), button.primario");
-    primero?.focus();
-  }, [ancho, alto]);
+    primero?.focus({ preventScroll: true });
+  }, [ancho, alto, contenedor]);
 
   useEffect(() => {
     if (!escape || !onCerrar) return;
@@ -59,7 +63,7 @@ export default function Ventana({ titulo = "", ancho, alto, onCerrar, children, 
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0" style={{ zIndex: z }} onMouseDown={(e) => e.stopPropagation()}>
+    <div data-capa-ventana className={contenedor ? "absolute inset-0" : "fixed inset-0"} style={{ zIndex: z }} onMouseDown={(e) => e.stopPropagation()}>
       <div
         ref={caja}
         className={cx("absolute flex flex-col border border-[#8a8a8a] shadow-[0_8px_24px_rgba(0,0,0,.28)]", className)}
@@ -88,6 +92,6 @@ export default function Ventana({ titulo = "", ancho, alto, onCerrar, children, 
         <div className="relative min-h-0 flex-1">{children}</div>
       </div>
     </div>,
-    document.body,
+    contenedor ?? document.body,
   );
 }

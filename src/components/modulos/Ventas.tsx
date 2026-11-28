@@ -7,7 +7,8 @@ import { NO_DISPONIBLE, useApp } from "../ContextoApp";
 import CampoFecha from "../swing/CampoFecha";
 import { useMensajes } from "../swing/Mensajes";
 import Tabla from "../swing/Tabla";
-import { api, cx, icono } from "../swing/util";
+import { cx, icono } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 import DialogoPagosRealizados from "./DialogoPagosRealizados";
 import VisorFactura from "./VisorFactura";
 
@@ -30,6 +31,7 @@ const PAGOS = ["Seleccione", "Efectivo", "Biopago", "Dólares", "Zelle", "USDT",
 
 /** venta/FacturaI — ventas realizadas. */
 export default function Ventas() {
+  const api = useApi();
   const app = useApp();
   const { mensaje, confirmar } = useMensajes();
   const hoy = hoyISO();

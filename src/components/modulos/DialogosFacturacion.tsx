@@ -7,7 +7,7 @@ import type { Cliente, ItemFactura, Producto } from "@/lib/tipos";
 import { useMensajes } from "../swing/Mensajes";
 import Tabla from "../swing/Tabla";
 import Ventana from "../swing/Ventana";
-import { api } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 
 /* ------------------------------------------------------------------ */
 /* Diálogo "Busqueda" (dialogoAgregar)                                 */
@@ -19,6 +19,7 @@ export function DialogoBusqueda({ tasa, textoInicial, onAceptar, onCerrar }: {
   onAceptar: (p: Producto) => void;
   onCerrar: () => void;
 }) {
+  const api = useApi();
   const [productos, setProductos] = useState<Producto[] | null>(null);
   const [texto, setTexto] = useState(textoInicial);
   const [filtro, setFiltro] = useState(textoInicial);
@@ -102,6 +103,7 @@ export function DialogoCliente({ identificacion, onGuardado, onCerrar }: {
   onGuardado: (c: Cliente) => void;
   onCerrar: () => void;
 }) {
+  const api = useApi();
   const { mensaje } = useMensajes();
   const [f, setF] = useState({ nombre: "", apellido: "", identificacion, tipo: "V", direccion: "", telefono: "" });
   const [guardando, setGuardando] = useState(false);
@@ -180,6 +182,7 @@ export function DialogoFacturasGuardadas({ onSeleccionar, onCerrar }: {
   onSeleccionar: (f: FacturaGuardada) => void;
   onCerrar: () => void;
 }) {
+  const api = useApi();
   const { mensaje, confirmar } = useMensajes();
   const [facturas, setFacturas] = useState<FacturaGuardada[]>([]);
   const [sel, setSel] = useState(-1);

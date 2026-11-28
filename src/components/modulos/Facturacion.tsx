@@ -7,7 +7,8 @@ import type { Cliente, ItemFactura, Pago, Producto } from "@/lib/tipos";
 import { NO_DISPONIBLE, useApp } from "../ContextoApp";
 import { useMensajes } from "../swing/Mensajes";
 import Tabla from "../swing/Tabla";
-import { aNumero, api, cx, ErrorApi, icono } from "../swing/util";
+import { aNumero, cx, ErrorApi, icono } from "../swing/util";
+import { useApi, useUrlPdf } from "../swing/ApiContexto";
 import DialogoPago from "./DialogoPago";
 import { DialogoBusqueda, DialogoCliente, DialogoFacturasGuardadas, type FacturaGuardada } from "./DialogosFacturacion";
 import VisorFactura from "./VisorFactura";
@@ -29,6 +30,8 @@ type Dialogo =
 
 /** venta/FacturacionI — pantalla de facturación. */
 export default function Facturacion({ control }: { control: RefObject<ControlFacturacion | null> }) {
+  const api = useApi();
+  const urlPdf = useUrlPdf();
   const app = useApp();
   const { mensaje, confirmar } = useMensajes();
   const tasa = app.config.dolar;
@@ -203,7 +206,7 @@ export default function Facturacion({ control }: { control: RefObject<ControlFac
       limpiar();
       app.notificarCambio();
       if (ops.imprimirDirecto) {
-        window.open(`/api/ventas/${r.venta.id}/pdf?formato=${formato}`, "_blank");
+        window.open(await urlPdf(r.venta.id, formato), "_blank");
       } else if (await confirmar("Desea ver la factura", "Facturacion")) {
         setDialogo({ tipo: "visor", ventaId: r.venta.id });
       }

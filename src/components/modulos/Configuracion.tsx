@@ -5,12 +5,14 @@ import { monto } from "@/lib/formato";
 import { NO_DISPONIBLE, useApp } from "../ContextoApp";
 import { useMensajes } from "../swing/Mensajes";
 import Ventana from "../swing/Ventana";
-import { aNumero, api, cx } from "../swing/util";
+import { aNumero, cx } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 
 const PESTANAS = ["Generales", "Varias", "Precios / Dólar", "Facturas", "x"];
 
 /** Principal.dialogoConfiguracionInterna — solo la pestaña "Generales" está activa en la demo. */
 export default function Configuracion({ onCerrar }: { onCerrar: () => void }) {
+  const api = useApi();
   const app = useApp();
   const { mensaje } = useMensajes();
   const c = app.config;

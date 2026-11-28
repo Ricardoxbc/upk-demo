@@ -161,7 +161,7 @@ export default function BuscadorManual() {
     setIndice(construirIndice());
     // Enlace directo a una sección (/manual#cxc-abono): abrir su tema plegado
     const destino = decodeURIComponent(location.hash.slice(1));
-    if (destino) requestAnimationFrame(() => irASeccion(destino));
+    if (destino) setTimeout(() => irASeccion(destino), 250); // tras la hidratación
     const tecla = (e: KeyboardEvent) => {
       const escribiendo = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
       if (e.key === "/" && !escribiendo) {

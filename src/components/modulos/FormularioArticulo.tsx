@@ -5,7 +5,8 @@ import { redondear } from "@/lib/formato";
 import type { Categoria, Producto, Proveedor } from "@/lib/tipos";
 import { NO_DISPONIBLE, useApp } from "../ContextoApp";
 import { useMensajes } from "../swing/Mensajes";
-import { aNumero, api, ErrorApi, icono } from "../swing/util";
+import { aNumero, ErrorApi, icono } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 import DialogoSeriales from "./DialogoSeriales";
 
 interface Props {
@@ -28,6 +29,7 @@ const fmt = (v: number) => (v ? String(redondear(v, 4)) : "");
 
 /** Pestaña "Agregar/Modificar" de ArticuloI. */
 export default function FormularioArticulo({ categorias, proveedores, inicial, onGuardado }: Props) {
+  const api = useApi();
   const app = useApp();
   const tasa = app.config.dolar;
   const { mensaje, confirmar } = useMensajes();
@@ -153,7 +155,7 @@ export default function FormularioArticulo({ categorias, proveedores, inicial, o
     <div className={fila}>
       <span className={etq}>{titulo} &nbsp;<span className="text-[11px]">Bs | $</span></span>
       <input className="sw-campo w-[101px]" disabled={!on} value={String(f[kBs])} onChange={(e) => precio(kBs, kD, "bs", e.target.value)} />
-      <input className="sw-campo ml-[22px] w-[123px]" disabled={!on} value={String(f[kD])} onChange={(e) => precio(kBs, kD, "d", e.target.value)} />
+      <input data-k={String(kD)} className="sw-campo ml-[22px] w-[123px]" disabled={!on} value={String(f[kD])} onChange={(e) => precio(kBs, kD, "d", e.target.value)} />
       <input className="sw-campo ml-[10px] w-[46px]" disabled title={`Dólar de recepción (${NO_DISPONIBLE})`} />
       {medio}
       <span className="ml-auto pr-[4px]">{ganTxt}</span>

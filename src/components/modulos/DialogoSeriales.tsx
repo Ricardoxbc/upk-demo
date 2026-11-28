@@ -6,7 +6,8 @@ import type { Producto, Serial } from "@/lib/tipos";
 import { useMensajes } from "../swing/Mensajes";
 import Tabla from "../swing/Tabla";
 import Ventana from "../swing/Ventana";
-import { api, icono } from "../swing/util";
+import { icono } from "../swing/util";
+import { useApi } from "../swing/ApiContexto";
 
 type Campos = Omit<Serial, "id" | "estado">;
 const VACIO: Campos = { serial: "", imei1: "", imei2: "", color: "", condicion: "NUEVO" };
@@ -20,6 +21,7 @@ export default function DialogoSeriales({ producto, onCerrar, onGuardado }: {
   onCerrar: () => void;
   onGuardado: () => Promise<void>;
 }) {
+  const api = useApi();
   const { mensaje, confirmar } = useMensajes();
   const [lista, setLista] = useState<Serial[]>([]);
   const [vendidos, setVendidos] = useState<Serial[]>([]);

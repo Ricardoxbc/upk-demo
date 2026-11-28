@@ -6,11 +6,21 @@ import Articulos from "./modulos/Articulos";
 import Configuracion from "./modulos/Configuracion";
 import Facturacion, { type ControlFacturacion } from "./modulos/Facturacion";
 import Ventas from "./modulos/Ventas";
+import CuentasPorCobrar from "./modulos/CuentasPorCobrar";
 import MarcoInterno from "./swing/MarcoInterno";
 import { ProveedorMensajes, useMensajes } from "./swing/Mensajes";
-import { api, cx, icono } from "./swing/util";
+import { cx, icono } from "./swing/util";
+import { useApi } from "./swing/ApiContexto";
 
-type Modulo = "facturacion" | "ventas" | "articulos";
+type Modulo = "facturacion" | "ventas" | "articulos" | "cxc";
+
+/** Opciones para ejecutar la ventana dentro de un escenario de la presentación. */
+export interface OpcionesIncrustada {
+  /** Ocupa el contenedor en vez de toda la pantalla y no navega fuera al "salir". */
+  incrustada?: boolean;
+  /** Habilita Cuentas por cobrar (pantalla recreada solo para la presentación). */
+  conCxc?: boolean;
+}
 
 interface ItemMenu {
   texto: string;
@@ -21,17 +31,18 @@ interface ItemMenu {
   habilitado?: boolean;
 }
 
-export default function Principal() {
+export default function Principal(props: OpcionesIncrustada = {}) {
   return (
     <ProveedorMensajes>
-      <VentanaPrincipal />
+      <VentanaPrincipal {...props} />
     </ProveedorMensajes>
   );
 }
 
-const TITULOS: Record<Modulo, string> = { facturacion: "Facturacion", ventas: "Ventas", articulos: "Articulos" };
+const TITULOS: Record<Modulo, string> = { facturacion: "Facturacion", ventas: "Ventas", articulos: "Articulos", cxc: "Cuentas por cobrar" };
 
-function VentanaPrincipal() {
+function VentanaPrincipal({ incrustada = false, conCxc = false }: OpcionesIncrustada) {
+  const api = useApi();
   const { mensaje, confirmar } = useMensajes();
   const [datos, setDatos] = useState<DatosApp | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +87,7 @@ function VentanaPrincipal() {
   const facturacionAbierta = abiertos.some((x) => x.id === "facturacion");
 
   async function salir(preguntar: boolean) {
+    if (incrustada) return;
     if (preguntar && !(await confirmar("¿Desea salir del sistema?", "Salir"))) return;
     await api("/api/sesion", { method: "DELETE" }).catch(() => undefined);
     // Navegación completa: descarta el estado de cliente conservado (login en "cargando", módulos del usuario anterior)
@@ -122,7 +134,7 @@ function VentanaPrincipal() {
     {
       icono: "_48/cajas color.png", titulo: "Despacho y Sucursales", items: [
         { texto: "Sucursales", icono: "_24/branch.png", habilitado: false },
-        { texto: "Cuentas por cobrar", icono: "_24/debt.png", habilitado: false },
+        { texto: "Cuentas por cobrar", icono: "_24/debt.png", habilitado: conCxc, accion: () => abrir("cxc") },
       ],
     },
     { icono: "_48/factura color.png", titulo: "Cuentas por pagar", items: [{ texto: " Cuentas por pagar", icono: "_24/bill.png", habilitado: false }] },
@@ -148,7 +160,7 @@ function VentanaPrincipal() {
 
   if (!datos) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#f5f5f5] text-[14px]">
+      <div className={cx("flex items-center justify-center bg-[#f5f5f5] text-[14px]", incrustada ? "h-full w-full" : "h-screen")}>
         {error ? (
           <div className="flex flex-col items-center gap-3">
             <span>{error}</span>
@@ -161,7 +173,7 @@ function VentanaPrincipal() {
 
   return (
     <Ctx.Provider value={{ ...datos, recargar, version, notificarCambio: () => setVersion((v) => v + 1) }}>
-      <div className="flex h-screen min-h-[600px] min-w-[1000px] flex-col overflow-hidden bg-white">
+      <div className={cx("flex flex-col overflow-hidden bg-white", incrustada ? "h-full w-full" : "h-screen min-h-[600px] min-w-[1000px]")}>
         {/* Barra de menús con iconos (JMenuBar) */}
         <nav className="relative flex h-[55px] flex-none items-stretch bg-white pl-2">
           {menus.map((m, i) => (
@@ -223,6 +235,7 @@ function VentanaPrincipal() {
               {m.id === "facturacion" && <Facturacion control={factura} />}
               {m.id === "ventas" && <Ventas />}
               {m.id === "articulos" && <Articulos />}
+              {m.id === "cxc" && <CuentasPorCobrar />}
             </MarcoInterno>
           ))}
           {/* Marcos minimizados (iconificados) */}
